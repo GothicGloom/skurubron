@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skurubron – så mycket rullar in</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a33;--mute:#5d6b75;--accent:#0b6e8a;--line:#e3dfd6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d}}
+:root[data-theme="dark"]{--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d}
+html{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 24px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
+.hero .label{color:var(--mute);font-size:.95rem}
+.big{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card .label{color:var(--mute);font-size:.85rem}
+.card .val{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+.note{font-size:.88rem;color:var(--mute)}
+.note b{color:var(--ink)}
+ul{padding-left:1.1rem;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Skurubron: så mycket rullar in</h1>
+<p class="sub">Uppskattad intäkt från broavgiften (4 kr per passage), uppdaterad löpande.</p>
+
+<div class="hero">
+  <div class="label">Idag hittills</div>
+  <div class="big" id="today">0 kr</div>
+  <div class="note" id="rate"></div>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="label">Hittills denna månad</div><div class="val" id="month">0 kr</div></div>
+  <div class="card"><div class="label">Hittills i år</div><div class="val" id="year">0 kr</div></div>
+  <div class="card"><div class="label">Sedan 1 oktober 2023</div><div class="val" id="all">0 kr</div></div>
+  <div class="card"><div class="label">Passager idag (uppskattat)</div><div class="val" id="cars">0</div></div>
+</div>
+
+<div class="card note">
+  <b>Så räknas det</b>
+  <ul>
+    <li>Det här är en uppskattning, inte en officiell realtidssiffra. Ingen myndighet publicerar intäkterna live.</li>
+    <li id="basis">Takten bygger på Transportstyrelsens månadsstatistik.</li>
+    <li>Månader som Transportstyrelsen redan publicerat räknas med sina verkliga värden (avgiftspliktiga passager gånger 4 kr). Tiden efter senaste publicerade månad uppskattas med snittet för de tre senaste månaderna.</li>
+    <li>Trafiken är i verkligheten ojämn över dygnet och året. Här tickar räknaren jämnt.</li>
+    <li>Detta är bruttointäkt. En del av avgiften går till driften av avgiftssystemet, och resten till att betala bron. Hur stor del som är vilken framgår inte här.</li>
+  </ul>
+  Källa: Transportstyrelsens statistik för broavgift, Skurubron. <span id="upd"></span>
+  <p><b>Friskrivning:</b> Det här är ett privat projekt och inte en officiell tjänst. Sidan har ingen koppling till Transportstyrelsen, Trafikverket eller Nacka kommun. Siffrorna är uppskattningar som bygger på Transportstyrelsens publika statistik och kan avvika från de verkliga intäkterna. Ingen garanti lämnas för att de är korrekta eller aktuella.</p>
+</div>
+</main>
+<script>
+(function(){
+  var FEE = 4;
+  var START = {y: 2023, m: 10};
+  var nf = new Intl.NumberFormat('sv-SE', {maximumFractionDigits: 0});
+  function $(id){return document.getElementById(id)}
+  function kr(v){return nf.format(Math.floor(v)) + ' kr'}
+  function dim(y, m){return new Date(y, m, 0).getDate()}   // m = 1..12
+  function key(r){return r.year * 12 + (r.month - 1)}
+
+  fetch('data.json', {cache: 'no-store'}).then(function(r){return r.json()})
+    .then(start).catch(function(){ $('basis').textContent = 'Kunde inte läsa data.json just nu.'; });
+
+  function start(data){
+    var months = (data.months || []).filter(function(r){return r.revenue_est != null})
+      .sort(function(a, b){return key(a) - key(b)});
+    if (!months.length) { $('basis').textContent = 'Ingen data hittades ännu.'; return; }
+    var fee = data.fee_sek || FEE;
+    var byKey = {}; months.forEach(function(r){byKey[key(r)] = r});
+    var last = months[months.length - 1];
+    var recent = months.slice(-3);
+    var passages = 0, days = 0;
+    recent.forEach(function(r){passages += r.chargeable_passages; days += dim(r.year, r.month)});
+    var perDay = passages / days * fee;
+    var perSec = perDay / 86400;
+    // Första dagen efter senaste publicerade månad
+    var afterLast = new Date(last.year, last.month, 1);
+    var label = recent.length === 1 ? 'senaste månaden' : 'de ' + recent.length + ' senaste månaderna';
+    $('basis').textContent = 'Takten bygger på Transportstyrelsens statistik för ' + label + ' (senast publicerade månad: ' + last.month + '/' + last.year + '), cirka ' + nf.format(Math.round(passages / days)) + ' avgiftspliktiga passager per dygn.';
+    if (data.generated_at && data.generated_at !== 'seed') $('upd').textContent = 'Data hämtad ' + data.generated_at.slice(0, 10) + '.';
+    $('rate').textContent = 'Ungefär ' + nf.format(Math.round(perDay)) + ' kr per dygn, eller cirka ' + perSec.toFixed(2).replace('.', ',') + ' kr per sekund';
+
+    // Är serien obruten från avgiftens start till senaste månad?
+    var complete = true;
+    for (var k = START.y * 12 + START.m - 1; k <= key(last); k++) if (!byKey[k]) { complete = false; break; }
+    var allActual = months.reduce(function(s, r){return s + r.revenue_est}, 0);
+
+    function sumYear(y){
+      return months.filter(function(r){return r.year === y}).reduce(function(s, r){return s + r.revenue_est}, 0);
+    }
+    function tick(){
+      var now = new Date(), y = now.getFullYear(), mo = now.getMonth() + 1;
+      var midnight = new Date(y, mo - 1, now.getDate());
+      var monthStart = new Date(y, mo - 1, 1);
+      var sToday = (now - midnight) / 1000;
+      // denna månad: verkligt värde om publicerat, annars uppskattning
+      var cur = byKey[y * 12 + mo - 1];
+      var monthVal = cur ? cur.revenue_est : (now - monthStart) / 1000 * perSec;
+      // i år: publicerade månader + uppskattning efter senaste publicerade (eller från 1 jan)
+      var yearStart = new Date(y, 0, 1);
+      var from = afterLast > yearStart && afterLast.getFullYear() === y ? afterLast : yearStart;
+      if (afterLast.getFullYear() < y) from = yearStart;
+      var ytd = (afterLast > now ? 0 : Math.max(0, (now - from) / 1000 * perSec)) + sumYear(y);
+      $('today').textContent = kr(sToday * perSec);
+      $('month').textContent = kr(monthVal);
+      $('year').textContent = kr(ytd);
+      $('cars').textContent = nf.format(Math.floor(sToday * perSec / fee));
+      if (complete) {
+        $('all').textContent = kr(allActual + Math.max(0, (now - afterLast) / 1000 * perSec));
+      } else {
+        $('all').textContent = 'väntar på data';
+      }
+    }
+    tick(); setInterval(tick, 250);
+  }
+})();
+</script>
+</body>
+</html>

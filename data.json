@@ -1,0 +1,338 @@
+{
+ "generated_at": "2026-11-30T12:00:00+00:00",
+ "fee_sek": 4,
+ "source": "https://www.transportstyrelsen.se/sv/om-oss/statistik-och-analys/statistik-inom-vagtrafik/infrastrukturavgift-statistik/skurubron/",
+ "months": [
+  {
+   "year": 2023,
+   "month": 10,
+   "total_passages": 1575900,
+   "chargeable_passages": 1496600,
+   "belopp_swedish": 5956800,
+   "belopp_foreign": 29800,
+   "revenue_est": 5986400
+  },
+  {
+   "year": 2023,
+   "month": 11,
+   "total_passages": 1393400,
+   "chargeable_passages": 1292600,
+   "belopp_swedish": 5148000,
+   "belopp_foreign": 22800,
+   "revenue_est": 5170400
+  },
+  {
+   "year": 2023,
+   "month": 12,
+   "total_passages": 1333000,
+   "chargeable_passages": 1269200,
+   "belopp_swedish": 5020600,
+   "belopp_foreign": 20900,
+   "revenue_est": 5076800
+  },
+  {
+   "year": 2024,
+   "month": 1,
+   "total_passages": 1305100,
+   "chargeable_passages": 1218300,
+   "belopp_swedish": 4855100,
+   "belopp_foreign": 18600,
+   "revenue_est": 4873200
+  },
+  {
+   "year": 2024,
+   "month": 2,
+   "total_passages": 1299600,
+   "chargeable_passages": 1224300,
+   "belopp_swedish": 4873400,
+   "belopp_foreign": 23900,
+   "revenue_est": 4897200
+  },
+  {
+   "year": 2024,
+   "month": 3,
+   "total_passages": 1416100,
+   "chargeable_passages": 1339900,
+   "belopp_swedish": 5333500,
+   "belopp_foreign": 26600,
+   "revenue_est": 5359600
+  },
+  {
+   "year": 2024,
+   "month": 4,
+   "total_passages": 1440000,
+   "chargeable_passages": 1361700,
+   "belopp_swedish": 5415800,
+   "belopp_foreign": 31600,
+   "revenue_est": 5446800
+  },
+  {
+   "year": 2024,
+   "month": 5,
+   "total_passages": 1640200,
+   "chargeable_passages": 1552400,
+   "belopp_swedish": 6170100,
+   "belopp_foreign": 39700,
+   "revenue_est": 6209600
+  },
+  {
+   "year": 2024,
+   "month": 6,
+   "total_passages": 1460400,
+   "chargeable_passages": 1385200,
+   "belopp_swedish": 5488300,
+   "belopp_foreign": 41700,
+   "revenue_est": 5540800
+  },
+  {
+   "year": 2024,
+   "month": 7,
+   "total_passages": 1310500,
+   "chargeable_passages": 1244800,
+   "belopp_swedish": 4913700,
+   "belopp_foreign": 65600,
+   "revenue_est": 4979200
+  },
+  {
+   "year": 2024,
+   "month": 8,
+   "total_passages": 1528700,
+   "chargeable_passages": 1468100,
+   "belopp_swedish": 5783000,
+   "belopp_foreign": 45400,
+   "revenue_est": 5872400
+  },
+  {
+   "year": 2024,
+   "month": 9,
+   "total_passages": 1512800,
+   "chargeable_passages": 1439800,
+   "belopp_swedish": 5729400,
+   "belopp_foreign": 29900,
+   "revenue_est": 5759200
+  },
+  {
+   "year": 2024,
+   "month": 10,
+   "total_passages": 1529300,
+   "chargeable_passages": 1455800,
+   "belopp_swedish": 5790000,
+   "belopp_foreign": 33200,
+   "revenue_est": 5823200
+  },
+  {
+   "year": 2024,
+   "month": 11,
+   "total_passages": 1436900,
+   "chargeable_passages": 1366400,
+   "belopp_swedish": 5435800,
+   "belopp_foreign": 30600,
+   "revenue_est": 5465600
+  },
+  {
+   "year": 2024,
+   "month": 12,
+   "total_passages": 1333700,
+   "chargeable_passages": 1296400,
+   "belopp_swedish": 5054600,
+   "belopp_foreign": 23100,
+   "revenue_est": 5185600
+  },
+  {
+   "year": 2025,
+   "month": 1,
+   "total_passages": 1296600,
+   "chargeable_passages": 1226000,
+   "belopp_swedish": 4884600,
+   "belopp_foreign": 19700,
+   "revenue_est": 4904000
+  },
+  {
+   "year": 2025,
+   "month": 2,
+   "total_passages": 1231800,
+   "chargeable_passages": 1149900,
+   "belopp_swedish": 4579600,
+   "belopp_foreign": 20000,
+   "revenue_est": 4599600
+  },
+  {
+   "year": 2025,
+   "month": 3,
+   "total_passages": 1451300,
+   "chargeable_passages": 1372400,
+   "belopp_swedish": 5465600,
+   "belopp_foreign": 24400,
+   "revenue_est": 5489600
+  },
+  {
+   "year": 2025,
+   "month": 4,
+   "total_passages": 1449900,
+   "chargeable_passages": 1379000,
+   "belopp_swedish": 5490000,
+   "belopp_foreign": 26100,
+   "revenue_est": 5516000
+  },
+  {
+   "year": 2025,
+   "month": 5,
+   "total_passages": 1578700,
+   "chargeable_passages": 1509000,
+   "belopp_swedish": 5976100,
+   "belopp_foreign": 31900,
+   "revenue_est": 6036000
+  },
+  {
+   "year": 2025,
+   "month": 6,
+   "total_passages": 1589900,
+   "chargeable_passages": 1514700,
+   "belopp_swedish": 6020300,
+   "belopp_foreign": 38400,
+   "revenue_est": 6058800
+  },
+  {
+   "year": 2025,
+   "month": 7,
+   "total_passages": 1368900,
+   "chargeable_passages": 1300500,
+   "belopp_swedish": 5143500,
+   "belopp_foreign": 58600,
+   "revenue_est": 5202000
+  },
+  {
+   "year": 2025,
+   "month": 8,
+   "total_passages": 1579900,
+   "chargeable_passages": 1504700,
+   "belopp_swedish": 5985400,
+   "belopp_foreign": 33500,
+   "revenue_est": 6018800
+  },
+  {
+   "year": 2025,
+   "month": 9,
+   "total_passages": 1554400,
+   "chargeable_passages": 1479700,
+   "belopp_swedish": 5885300,
+   "belopp_foreign": 33500,
+   "revenue_est": 5918800
+  },
+  {
+   "year": 2025,
+   "month": 10,
+   "total_passages": 1592600,
+   "chargeable_passages": 1516200,
+   "belopp_swedish": 6033200,
+   "belopp_foreign": 31700,
+   "revenue_est": 6064800
+  },
+  {
+   "year": 2025,
+   "month": 11,
+   "total_passages": 1517900,
+   "chargeable_passages": 1445700,
+   "belopp_swedish": 5756600,
+   "belopp_foreign": 26500,
+   "revenue_est": 5782800
+  },
+  {
+   "year": 2025,
+   "month": 12,
+   "total_passages": 1419500,
+   "chargeable_passages": 1347600,
+   "belopp_swedish": 5364900,
+   "belopp_foreign": 25600,
+   "revenue_est": 5390400
+  },
+  {
+   "year": 2026,
+   "month": 1,
+   "total_passages": 1303200,
+   "chargeable_passages": 1219600,
+   "belopp_swedish": 4841600,
+   "belopp_foreign": 21800,
+   "revenue_est": 4878400
+  },
+  {
+   "year": 2026,
+   "month": 2,
+   "total_passages": 1262600,
+   "chargeable_passages": 1171300,
+   "belopp_swedish": 4664800,
+   "belopp_foreign": 20800,
+   "revenue_est": 4685200
+  },
+  {
+   "year": 2026,
+   "month": 3,
+   "total_passages": 1505700,
+   "chargeable_passages": 1428300,
+   "belopp_swedish": 5683800,
+   "belopp_foreign": 29400,
+   "revenue_est": 5713200
+  },
+  {
+   "year": 2026,
+   "month": 4,
+   "total_passages": 1520100,
+   "chargeable_passages": 1446300,
+   "belopp_swedish": 5754600,
+   "belopp_foreign": 31000,
+   "revenue_est": 5785200
+  },
+  {
+   "year": 2026,
+   "month": 5,
+   "total_passages": 1674400,
+   "chargeable_passages": 1601500,
+   "belopp_swedish": 6350200,
+   "belopp_foreign": 35400,
+   "revenue_est": 6406000
+  },
+  {
+   "year": 2026,
+   "month": 6,
+   "total_passages": 1675000,
+   "chargeable_passages": 1595200,
+   "belopp_swedish": 6342200,
+   "belopp_foreign": 38600,
+   "revenue_est": 6380800
+  },
+  {
+   "year": 2026,
+   "month": 7,
+   "total_passages": 1397400,
+   "chargeable_passages": 1325600,
+   "belopp_swedish": 5239700,
+   "belopp_foreign": 62400,
+   "revenue_est": 5302400
+  },
+  {
+   "year": 2026,
+   "month": 8,
+   "total_passages": 1670900,
+   "chargeable_passages": 1594500,
+   "belopp_swedish": 6327300,
+   "belopp_foreign": 50500,
+   "revenue_est": 6378000
+  },
+  {
+   "year": 2026,
+   "month": 9,
+   "total_passages": 1641400,
+   "chargeable_passages": 1560800,
+   "belopp_swedish": 6213400,
+   "belopp_foreign": 29800,
+   "revenue_est": 6243200
+  },
+  {
+   "year": 2026,
+   "month": 10,
+   "total_passages": 1657900,
+   "chargeable_passages": 1579000,
+   "revenue_est": 6316000
+  }
+ ]
+}
