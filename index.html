@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skurubron – så mycket rullar in</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a33;--mute:#5d6b75;--accent:#0b6e8a;--line:#e3dfd6;
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a33;--mute:#5d6b75;--accent:#0b6e8a;--line:#e3dfd6;--bar:#0a7ea4;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d}}
-:root[data-theme="dark"]{--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d;--bar:#2fa9cf}}
+:root[data-theme="dark"]{--bg:#10181d;--card:#18232a;--ink:#e8eef1;--mute:#93a3ad;--accent:#4cc3e0;--line:#26343d;--bar:#2fa9cf}
 html{color-scheme:light dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
@@ -18,7 +18,26 @@ h1{font-size:1.6rem;margin:0 0 4px}
 .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
 .hero .label{color:var(--mute);font-size:.95rem}
 .big{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+.chart-card{position:relative;margin-bottom:22px}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.chart{margin-top:12px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .bar{fill:var(--bar);transition:opacity .12s}
+.chart svg.hov .bar{opacity:.4}
+.chart svg.hov .bar.on{opacity:1}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mute);font-size:11px;font-family:inherit}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:.8rem;line-height:1.35;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);z-index:2}
+.tip[hidden]{display:none}
+details{margin-top:12px;font-size:.88rem;color:var(--mute)}
+summary{cursor:pointer}
+.tablewrap{max-height:320px;overflow:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink);font-weight:600;position:sticky;top:0;background:var(--card)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .card .label{color:var(--mute);font-size:.85rem}
 .card .val{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
@@ -44,6 +63,16 @@ ul{padding-left:1.1rem;margin:8px 0}
   <div class="card"><div class="label">Sedan 1 oktober 2023</div><div class="val" id="all">0 kr</div></div>
   <div class="card"><div class="label">Passager idag (uppskattat)</div><div class="val" id="cars">0</div></div>
 </div>
+
+<section class="card chart-card">
+  <div class="chart-head"><b>Intäkt per månad</b><span class="note" id="chartsum"></span></div>
+  <div class="chart" id="chart" role="img" aria-label="Stapeldiagram över uppskattad intäkt per månad"></div>
+  <div class="tip" id="tip" hidden></div>
+  <details>
+    <summary>Visa som tabell</summary>
+    <div class="tablewrap"><table><thead><tr><th>Månad</th><th>Avgiftspliktiga passager</th><th>Intäkt</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </details>
+</section>
 
 <div class="card note">
   <b>Så räknas det</b>
@@ -122,6 +151,79 @@ ul{padding-left:1.1rem;margin:8px 0}
       }
     }
     tick(); setInterval(tick, 250);
+    chart(months);
+  }
+
+  var MN = ['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+  function mname(r){return MN[r.month - 1] + ' ' + r.year}
+  function mkr(v){return (v / 1e6).toFixed(1).replace('.', ',') + ' Mkr'}
+
+  function chart(months){
+    var el = $('chart'), tip = $('tip'), card = el.parentNode;
+    // Sammanfattning och tabell
+    var hi = months[0], lo = months[0];
+    months.forEach(function(r){ if (r.revenue_est > hi.revenue_est) hi = r; if (r.revenue_est < lo.revenue_est) lo = r; });
+    $('chartsum').textContent = 'Högst: ' + mname(hi) + ' (' + mkr(hi.revenue_est) + '). Lägst: ' + mname(lo) + ' (' + mkr(lo.revenue_est) + ').';
+    el.setAttribute('aria-label', 'Stapeldiagram över uppskattad intäkt per månad, ' + mname(months[0]) + ' till ' + mname(months[months.length - 1]) + '. ' + $('chartsum').textContent);
+    $('tbody').innerHTML = months.slice().reverse().map(function(r){
+      return '<tr><td>' + mname(r) + '</td><td>' + nf.format(r.chargeable_passages) + '</td><td>' + kr(r.revenue_est) + '</td></tr>';
+    }).join('');
+
+    var geo;
+    function draw(){
+      var W = el.clientWidth || 700, H = Math.round(Math.min(260, Math.max(180, W * 0.38)));
+      var padL = 46, padR = 4, padT = 10, padB = 24;
+      var max = Math.max.apply(null, months.map(function(r){return r.revenue_est}));
+      var step = 2e6, top = Math.ceil(max / step) * step;
+      var iw = W - padL - padR, ih = H - padT - padB, bw = iw / months.length;
+      var gap = Math.min(2, bw * 0.25), s = '';
+      for (var v = 0; v <= top; v += step) {
+        var gy = padT + ih - v / top * ih;
+        s += '<line class="gl" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+        s += '<text class="ax" x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + (v / 1e6) + ' Mkr</text>';
+      }
+      var bars = [];
+      months.forEach(function(r, i){
+        var x = padL + i * bw + gap / 2, w = Math.max(1, bw - gap);
+        var h = r.revenue_est / top * ih, y = padT + ih - h, rr = Math.min(4, w / 2, h);
+        bars.push({cx: x + w / 2, y: y});
+        s += '<path class="bar" data-i="' + i + '" d="M' + x + ',' + (y + h) + 'V' + (y + rr) +
+             'Q' + x + ',' + y + ' ' + (x + rr) + ',' + y + 'H' + (x + w - rr) +
+             'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + rr) + 'V' + (y + h) + 'Z"/>';
+        if (r.month === 1) {
+          s += '<text class="ax" x="' + (padL + i * bw) + '" y="' + (H - 6) + '">' + r.year + '</text>';
+        }
+      });
+      el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + s + '</svg>';
+      geo = {W: W, padL: padL, bw: bw, bars: bars};
+    }
+
+    function show(ev){
+      var svg = el.querySelector('svg'); if (!svg || !geo) return;
+      var sr = svg.getBoundingClientRect(), cr = card.getBoundingClientRect();
+      var scale = sr.width / geo.W;
+      var i = Math.floor(((ev.clientX - sr.left) / scale - geo.padL) / geo.bw);
+      if (i < 0 || i >= months.length) return hide();
+      var r = months[i], b = geo.bars[i];
+      svg.classList.add('hov');
+      svg.querySelectorAll('.bar').forEach(function(p){ p.classList.toggle('on', +p.getAttribute('data-i') === i); });
+      tip.innerHTML = '<b>' + mname(r) + '</b><br>' + kr(r.revenue_est) + '<br>' + nf.format(r.chargeable_passages) + ' passager';
+      tip.hidden = false;
+      var left = sr.left - cr.left + b.cx * scale, half = tip.offsetWidth / 2 + 4;
+      left = Math.max(half, Math.min(cr.width - half, left));
+      tip.style.left = left + 'px';
+      tip.style.top = (sr.top - cr.top + b.y * scale - 8) + 'px';
+    }
+    function hide(){
+      tip.hidden = true;
+      var svg = el.querySelector('svg'); if (svg) svg.classList.remove('hov');
+    }
+    el.addEventListener('pointermove', show);
+    el.addEventListener('pointerdown', show);
+    el.addEventListener('pointerleave', hide);
+    var raf;
+    window.addEventListener('resize', function(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });
+    draw();
   }
 })();
 </script>
