@@ -151,7 +151,7 @@ ul{padding-left:1.1rem;margin:8px 0}
     var last12 = months.slice(-12);
     var perYear = last12.reduce(function(s, r){return s + r.revenue_est}, 0) / last12.length * 12;
     var YEAR_MS = 365.25 * 86400000;
-    $('progtext').textContent = 'Med dagens trafik (cirka ' + (perYear / 1e6).toFixed(0) + ' Mkr per år) och Trafikverkets prognos på omkring 22 år blir den totala avgiftsintäkten grovt räknat runt ' + (Math.round(perYear * 22 / 1e8) / 10).toString().replace('.', ',') + ' miljarder kronor brutto, med sista avgift runt 2045.';
+    $('progtext').textContent = 'Med dagens trafik (cirka ' + (perYear / 1e6).toFixed(0) + ' Mkr per år) och Trafikverkets prognos på omkring 22 år blir den totala avgiftsintäkten grovt räknat runt ' + (Math.round(perYear * 22 / 1e8) / 10).toString().replace('.', ',') + ' miljarder kronor brutto, med sista avgift runt 2045. Det är mer än själva byggkostnaden på cirka en miljard kronor (varav två tredjedelar betalas med avgiften), eftersom avgiften också ska täcka bland annat ränta, driften av avgiftssystemet och inflation.';
 
     function sumYear(y){
       return months.filter(function(r){return r.year === y}).reduce(function(s, r){return s + r.revenue_est}, 0);
@@ -181,7 +181,7 @@ ul{padding-left:1.1rem;margin:8px 0}
         $('pct').textContent = p.toFixed(1).replace('.', ',') + ' %';
         $('fill').style.width = p.toFixed(2) + '%';
         $('track').setAttribute('aria-valuenow', p.toFixed(1));
-        $('endsum').textContent = 'av uppskattat ' + (total / 1e9).toFixed(2).replace('.', ',') + ' miljarder kr';
+        $('endsum').textContent = 'av uppskattad total avgiftsintäkt, ' + (total / 1e9).toFixed(2).replace('.', ',') + ' miljarder kr';
       } else {
         $('all').textContent = 'väntar på data';
       }
