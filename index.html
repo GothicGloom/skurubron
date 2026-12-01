@@ -20,6 +20,11 @@ h1{font-size:1.6rem;margin:0 0 4px}
 .big{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 @media (max-width:480px){.grid{grid-template-columns:1fr}}
+.progress-card{margin-bottom:14px}
+.progress-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.pct{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+.track{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 8px}
+.fill{height:100%;border-radius:6px;background:var(--bar);width:0}
 .chart-card{position:relative;margin-bottom:22px}
 .chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
 .chart{margin-top:12px;touch-action:pan-y}
@@ -64,6 +69,15 @@ ul{padding-left:1.1rem;margin:8px 0}
   <div class="card"><div class="label">Passager idag (uppskattat)</div><div class="val" id="cars">0</div></div>
 </div>
 
+<section class="card progress-card">
+  <div class="progress-top">
+    <div><div class="label">Hur långt har vi kommit? (grov uppskattning)</div><div class="pct" id="pct">0 %</div></div>
+    <div class="note" id="endsum"></div>
+  </div>
+  <div class="track" role="progressbar" aria-label="Andel av uppskattad total avgiftsintäkt" aria-valuemin="0" aria-valuemax="100" id="track"><div class="fill" id="fill"></div></div>
+  <div class="note" id="progtext"></div>
+</section>
+
 <section class="card chart-card">
   <div class="chart-head"><b>Intäkt per månad</b><span class="note" id="chartsum"></span></div>
   <div class="chart" id="chart" role="img" aria-label="Stapeldiagram över uppskattad intäkt per månad"></div>
@@ -83,7 +97,14 @@ ul{padding-left:1.1rem;margin:8px 0}
     <li>Trafiken är i verkligheten ojämn över dygnet och året. Här tickar räknaren jämnt.</li>
     <li>Detta är bruttointäkt. En del av avgiften går till driften av avgiftssystemet, och resten till att betala bron. Hur stor del som är vilken framgår inte här.</li>
   </ul>
-  Källa: Transportstyrelsens statistik för broavgift, Skurubron. <span id="upd"></span>
+  <b>Bakgrund</b>
+  <ul>
+    <li>Enligt Trafikverket kostar nya Skurubron cirka en miljard kronor (2016 års prisnivå). En tredjedel betalas av staten och två tredjedelar med broavgiften.</li>
+    <li>Avgiften tas ut tills lånet är återbetalt, vilket Trafikverket beräknar ta omkring 22 år. Det är en prognos som kan ändras med trafik och räntor.</li>
+    <li>Att det tar längre tid än byggkostnaden ensam antyder beror på att avgiften också ska täcka ränta och driften av avgiftssystemet.</li>
+    <li>"Hur långt har vi kommit?" jämför intäkterna hittills med vad 22 år av avgifter skulle ge om trafiken håller sig på samma nivå som de senaste tolv månaderna. Det är en tumregel, inte Trafikverkets kalkyl.</li>
+  </ul>
+  Källor: Transportstyrelsens statistik för broavgift, Skurubron. Trafikverkets projektsida för väg 222 Skurubron. <span id="upd"></span>
   <p><b>Friskrivning:</b> Det här är ett privat projekt och inte en officiell tjänst. Sidan har ingen koppling till Transportstyrelsen, Trafikverket eller Nacka kommun. Siffrorna är uppskattningar som bygger på Transportstyrelsens publika statistik och kan avvika från de verkliga intäkterna. Ingen garanti lämnas för att de är korrekta eller aktuella.</p>
 </div>
 </main>
@@ -124,6 +145,14 @@ ul{padding-left:1.1rem;margin:8px 0}
     for (var k = START.y * 12 + START.m - 1; k <= key(last); k++) if (!byKey[k]) { complete = false; break; }
     var allActual = months.reduce(function(s, r){return s + r.revenue_est}, 0);
 
+    // Uppskattad slutsumma: 22 år från avgiftens start (Trafikverkets prognos),
+    // resterande tid räknad med snittet för de senaste tolv publicerade månaderna.
+    var END = new Date(2045, 9, 1);
+    var last12 = months.slice(-12);
+    var perYear = last12.reduce(function(s, r){return s + r.revenue_est}, 0) / last12.length * 12;
+    var YEAR_MS = 365.25 * 86400000;
+    $('progtext').textContent = 'Med dagens trafik (cirka ' + (perYear / 1e6).toFixed(0) + ' Mkr per år) och Trafikverkets prognos på omkring 22 år blir den totala avgiftsintäkten grovt räknat runt ' + (Math.round(perYear * 22 / 1e8) / 10).toString().replace('.', ',') + ' miljarder kronor brutto, med sista avgift runt 2045.';
+
     function sumYear(y){
       return months.filter(function(r){return r.year === y}).reduce(function(s, r){return s + r.revenue_est}, 0);
     }
@@ -145,7 +174,14 @@ ul{padding-left:1.1rem;margin:8px 0}
       $('year').textContent = kr(ytd);
       $('cars').textContent = nf.format(Math.floor(sToday * perSec / fee));
       if (complete) {
-        $('all').textContent = kr(allActual + Math.max(0, (now - afterLast) / 1000 * perSec));
+        var all = allActual + Math.max(0, (now - afterLast) / 1000 * perSec);
+        $('all').textContent = kr(all);
+        var total = all + Math.max(0, (END - now) / YEAR_MS * perYear);
+        var p = all / total * 100;
+        $('pct').textContent = p.toFixed(1).replace('.', ',') + ' %';
+        $('fill').style.width = p.toFixed(2) + '%';
+        $('track').setAttribute('aria-valuenow', p.toFixed(1));
+        $('endsum').textContent = 'av uppskattat ' + (total / 1e9).toFixed(2).replace('.', ',') + ' miljarder kr';
       } else {
         $('all').textContent = 'väntar på data';
       }
